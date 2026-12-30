@@ -9,6 +9,7 @@ import dev.langchain4j.rag.DefaultRetrievalAugmentor;
 import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.query.router.DefaultQueryRouter;
 import dev.langchain4j.rag.query.router.QueryRouter;
+import dev.langchain4j.rag.query.transformer.CompressingQueryTransformer;
 import dev.langchain4j.service.AiServices;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -20,6 +21,7 @@ import java.io.Serializable;
  * Gère l'interface avec l'API du LLM (Gemini), en utilisant LangChain4j, avec du RAG :
  * <ul>
  *   <li>2 fichiers PDF (cours sur le RAG et cours sur les agents et MCP) ;</li>
+ *   <li>transformation de la question (test 2) avec un CompressingQueryTransformer ;</li>
  * </ul>
  * De portée dependent : l'instance est supprimée en même temps que le backing bean qui l'utilise.
  */
@@ -54,6 +56,7 @@ public class LlmClient implements Serializable {
         // Les 2 PDF sont utilisés pour toutes les questions.
         QueryRouter queryRouter = new DefaultQueryRouter(magasins.getRetrieverRag(), magasins.getRetrieverAgents());
         RetrievalAugmentor retrievalAugmentor = DefaultRetrievalAugmentor.builder()
+                .queryTransformer(new CompressingQueryTransformer(model))
                 .queryRouter(queryRouter)
                 .build();
 
