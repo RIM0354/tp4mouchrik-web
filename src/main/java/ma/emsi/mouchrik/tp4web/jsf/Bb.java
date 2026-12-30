@@ -12,6 +12,8 @@ import jakarta.inject.Named;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Backing bean pour la page JSF index.xhtml.
@@ -137,6 +139,8 @@ public class Bb implements Serializable {
         try {
             this.reponse = llmClient.envoyerQuestion(question);
         } catch (Exception e) {
+            // Trace complète dans le server.log de Payara, pour trouver la cause de l'erreur.
+            Logger.getLogger(Bb.class.getName()).log(Level.WARNING, "Erreur pendant l'envoi de la question", e);
             this.reponse = "Erreur : " + e.getMessage();
             FacesMessage message =
                     new FacesMessage(FacesMessage.SEVERITY_ERROR,
