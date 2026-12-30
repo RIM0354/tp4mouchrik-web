@@ -41,6 +41,24 @@
             <artifactId>langchain4j-google-genai</artifactId>
             <version>${langchain4j.beta.version}</version>
         </dependency>
+        <!-- Parseur de PDF (Apache Tika) -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-document-parser-apache-tika</artifactId>
+            <version>${langchain4j.beta.version}</version>
+        </dependency>
+        <!-- Modèle d'embeddings local bge-small-en-v1.5 -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-embeddings-bge-small-en-v15</artifactId>
+            <version>${langchain4j.beta.version}</version>
+        </dependency>
+        <!-- Logs de LangChain4j (slf4j) envoyés dans les logs de Payara (java.util.logging) -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-jdk14</artifactId>
+            <version>2.0.20</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
