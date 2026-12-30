@@ -7,7 +7,7 @@
 <h:head>
     <h:outputStylesheet name="css/mycsslayout.css"/>
     <h:outputScript name="js/script.js" target="head"/>
-    <title>Conversation</title>
+    <title>Conversation avec RAG</title>
 </h:head>
 <h:body>
     <f:view>
@@ -16,6 +16,10 @@
         <h:messages errorStyle="color: red" showDetail="true" showSummary="false" globalOnly="true"/>
 
         <h:form id="form">
+
+            <p>RAG sur 2 supports de cours (RAG, agents et MCP), avec transformation de la question,
+                routage entre les sources, pas de RAG quand il est inutile, et recherche Web (Tavily) si la clé est définie.
+                Les sources utilisées pour chaque question sont affichées dans la conversation.</p>
 
             <p:outputLabel for="rolesysteme" value="Rôle de l'API : "/>
             <!-- La valeur choisie dans cette liste déroulante sera affectée

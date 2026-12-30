@@ -7,21 +7,24 @@ import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.google.genai.GoogleGenAiChatModel;
 import dev.langchain4j.rag.DefaultRetrievalAugmentor;
 import dev.langchain4j.rag.RetrievalAugmentor;
-import dev.langchain4j.rag.query.router.DefaultQueryRouter;
-import dev.langchain4j.rag.query.router.QueryRouter;
+import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.query.transformer.CompressingQueryTransformer;
 import dev.langchain4j.service.AiServices;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import ma.emsi.mouchrik.tp4web.rag.MagasinsEmbeddings;
+import ma.emsi.mouchrik.tp4web.rag.RouteurRag;
 
 import java.io.Serializable;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Gère l'interface avec l'API du LLM (Gemini), en utilisant LangChain4j, avec du RAG :
  * <ul>
  *   <li>2 fichiers PDF (cours sur le RAG et cours sur les agents et MCP) ;</li>
  *   <li>transformation de la question (test 2) avec un CompressingQueryTransformer ;</li>
+ *   <li>routage (test 3) et pas de RAG quand il est inutile (test 4), avec RouteurRag ;</li>
  * </ul>
  * De portée dependent : l'instance est supprimée en même temps que le backing bean qui l'utilise.
  */
@@ -31,6 +34,7 @@ public class LlmClient implements Serializable {
     private String systemRole;
     private Assistant assistant;
     private ChatMemory chatMemory;
+    private RouteurRag routeur;
 
     /** Magasins d'embeddings, créés une seule fois pour toute l'application. */
     @Inject
@@ -53,11 +57,21 @@ public class LlmClient implements Serializable {
                 .logRequestsAndResponses(true)
                 .build();
 
-        // Les 2 PDF sont utilisés pour toutes les questions.
-        QueryRouter queryRouter = new DefaultQueryRouter(magasins.getRetrieverRag(), magasins.getRetrieverAgents());
+        Map<ContentRetriever, String> descriptions = new HashMap<>();
+        Map<ContentRetriever, String> noms = new HashMap<>();
+        descriptions.put(magasins.getRetrieverRag(),
+                "Support de cours sur le fine-tuning et le RAG (Retrieval Augmented Generation) : "
+                        + "embeddings, bases de données vectorielles, RAG avec LangChain4j.");
+        noms.put(magasins.getRetrieverRag(), "cours RAG");
+        descriptions.put(magasins.getRetrieverAgents(),
+                "Support de cours sur l'IA agentique : agents IA, outils, MCP (Model Context Protocol), "
+                        + "A2A et skills.");
+        noms.put(magasins.getRetrieverAgents(), "cours agents et MCP");
+
+        this.routeur = new RouteurRag(model, descriptions, noms);
         RetrievalAugmentor retrievalAugmentor = DefaultRetrievalAugmentor.builder()
                 .queryTransformer(new CompressingQueryTransformer(model))
-                .queryRouter(queryRouter)
+                .queryRouter(routeur)
                 .build();
 
         this.chatMemory = MessageWindowChatMemory.withMaxMessages(20);
@@ -83,5 +97,12 @@ public class LlmClient implements Serializable {
      */
     public String envoyerQuestion(String question) {
         return assistant.chat(question);
+    }
+
+    /**
+     * Sources utilisées par le RAG pour la dernière question ("pas de RAG" si aucune).
+     */
+    public String getDerniereRoute() {
+        return routeur.getDerniereRoute();
     }
 }

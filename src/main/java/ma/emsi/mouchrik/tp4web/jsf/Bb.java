@@ -113,7 +113,8 @@ public class Bb implements Serializable {
 
     /**
      * Envoie la question au serveur.
-     * La question est envoyée à l'API du LLM (Gemini) par l'intermédiaire de llmClient (LangChain4j).
+     * La question est envoyée à l'API du LLM (Gemini) par l'intermédiaire de llmClient (LangChain4j),
+     * qui fait du RAG avec les supports de cours (et le Web si une clé Tavily est disponible).
      * Au début de la conversation, le rôle système est d'abord transmis à llmClient.
      *
      * @return null pour rester sur la même page.
@@ -166,7 +167,9 @@ public class Bb implements Serializable {
      * Pour afficher la conversation dans le textArea de la page JSF.
      */
     private void afficherConversation() {
-        this.conversation.append("== User:\n").append(question).append("\n== Serveur:\n").append(reponse).append("\n");
+        this.conversation.append("== User:\n").append(question)
+                .append("\n== Sources RAG : ").append(llmClient.getDerniereRoute())
+                .append("\n== Serveur:\n").append(reponse).append("\n");
     }
 
     public List<SelectItem> getRolesSysteme() {
