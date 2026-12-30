@@ -53,6 +53,12 @@
             <artifactId>langchain4j-embeddings-bge-small-en-v15</artifactId>
             <version>${langchain4j.beta.version}</version>
         </dependency>
+        <!-- Recherche sur le Web avec Tavily -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-web-search-engine-tavily</artifactId>
+            <version>${langchain4j.beta.version}</version>
+        </dependency>
         <!-- Logs de LangChain4j (slf4j) envoyés dans les logs de Payara (java.util.logging) -->
         <dependency>
             <groupId>org.slf4j</groupId>

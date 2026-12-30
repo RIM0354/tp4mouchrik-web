@@ -8,8 +8,10 @@ import dev.langchain4j.model.google.genai.GoogleGenAiChatModel;
 import dev.langchain4j.rag.DefaultRetrievalAugmentor;
 import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
+import dev.langchain4j.rag.content.retriever.WebSearchContentRetriever;
 import dev.langchain4j.rag.query.transformer.CompressingQueryTransformer;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.web.search.tavily.TavilyWebSearchEngine;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import ma.emsi.mouchrik.tp4web.rag.MagasinsEmbeddings;
@@ -25,6 +27,7 @@ import java.util.Map;
  *   <li>2 fichiers PDF (cours sur le RAG et cours sur les agents et MCP) ;</li>
  *   <li>transformation de la question (test 2) avec un CompressingQueryTransformer ;</li>
  *   <li>routage (test 3) et pas de RAG quand il est inutile (test 4), avec RouteurRag ;</li>
+ *   <li>recherche sur le Web avec Tavily (test 5), si la variable d'environnement TAVILY_KEY existe.</li>
  * </ul>
  * De portée dependent : l'instance est supprimée en même temps que le backing bean qui l'utilise.
  */
@@ -67,6 +70,17 @@ public class LlmClient implements Serializable {
                 "Support de cours sur l'IA agentique : agents IA, outils, MCP (Model Context Protocol), "
                         + "A2A et skills.");
         noms.put(magasins.getRetrieverAgents(), "cours agents et MCP");
+
+        String cleTavily = System.getenv("TAVILY_KEY");
+        if (cleTavily != null && !cleTavily.isBlank()) {
+            ContentRetriever retrieverWeb = WebSearchContentRetriever.builder()
+                    .webSearchEngine(TavilyWebSearchEngine.builder().apiKey(cleTavily).build())
+                    .build();
+            descriptions.put(retrieverWeb,
+                    "Recherche sur le Web : actualités, événements récents et informations générales "
+                            + "qui ne sont pas dans les supports de cours.");
+            noms.put(retrieverWeb, "Web");
+        }
 
         this.routeur = new RouteurRag(model, descriptions, noms);
         RetrievalAugmentor retrievalAugmentor = DefaultRetrievalAugmentor.builder()
